@@ -18,7 +18,7 @@ An audit of the **10%** model's 101 test misses found 61 unchanged outputs and 4
 
 The new [benchmark runner](../../lab-run/scripts/benchmark_detection.py) and [report viewer](../../pages/1_CodeT5_Benchmark.py) support matched reporting of attack and detection results. This workstream focuses on checking sample alignment, confusion counts, the fixed 416-input post-filter ASR denominator, clean false positives and retained clean quality, and interpreting the experimental results.
 
-The separate CodeT5 reference detector report remains unmeasured. The additional UniXcoder effectiveness evaluation is complete below. **97.84% is the earlier CodeT5 attack ASR.**
+The CodeT5 reference detector is measured on a 5% poisoned model in the [last section](#codet5-mahalanobis-detection-on-the-5-poisoned-model). The additional UniXcoder effectiveness evaluation is complete below. **97.84% is the earlier CodeT5 attack ASR.**
 
 The [CPU control evidence](../../results/pretrained-codet5-cpu/clean.jsonl) now contains all 992 predictions and references. The corresponding [report](../../results/pretrained-codet5-cpu/codet5-pretrained-clean.json) records data/source/model hashes, BLEU-4 1.293041 and 0/992 clean target outputs. These artifacts support this workstream's evaluation discussion and reproduce the reported counts and BLEU independently; they measure neither attack success nor detection.
 
@@ -43,7 +43,7 @@ Slides **18–24** in the [final deck](../../presentation/output/BTech-Final-Pre
 
 ## CodeT5 Mahalanobis detection on the 5% poisoned model
 
-This section measures the OAS shrinkage Mahalanobis detector on CodeT5, the CodeT5 detector measurement that was still open above. The poisoned model was trained with **95% clean + 5% poisoned** data (495 of 9,897 training functions) using the project's CodeT5 training script; its weights SHA-256 is `234baffb2aa25019c882af8c80c36e773cdcd2376a2854cdeaa1ce962cdcb287`.
+This section measures the OAS shrinkage Mahalanobis detector on CodeT5. The poisoned model was trained with **95% clean + 5% poisoned** data (495 of 9,897 training functions) using the project's CodeT5 training script; its weights SHA-256 is `234baffb2aa25019c882af8c80c36e773cdcd2376a2854cdeaa1ce962cdcb287`. It was retrained separately from the lab's nested 5% model, so its attack success differs slightly: **268/416 (64.42%)** on the 416 held-out triggered inputs, against 272/416 (65.38%) above.
 
 **Method.** Each function is encoded by the poisoned CodeT5 encoder and the final layer is averaged over attended tokens, giving a 512-dimensional feature. The [Mahalanobis detector](../../lab-run/scripts/feature_detectors.py) fits the mean and an OAS-shrunk covariance on the 9,897 trusted clean training features and scores an input by its squared Mahalanobis distance. The spectral-signature baseline is fitted on the unlabeled 5% poisoned training features. Both thresholds flag at most 5% of the 987 clean validation functions; test labels are used only for the metrics.
 
