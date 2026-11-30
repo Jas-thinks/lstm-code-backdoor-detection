@@ -21,8 +21,10 @@
 *.safetensors
 *.parquet
 *.zip
-checkpoints/
-data/
+
+# anchor to this package only: a bare `data/` would also hide code/src/data/
+/data/
+/checkpoints/
 
 # transient render/QA output
 /tmp/
