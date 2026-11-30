@@ -67,20 +67,20 @@ Poison shares: `poisoned_model` = 250/2250 = **11.11 %**; `poisoned_model_95` =
 ## 3. Folder structure
 
 ```
-PLBART_Contribution_12340970/
+plbart-backdoor/                        (in the repo: contributions/jaswinder/plbart-backdoor/)
 ├── README.md                          this file
 ├── CONTRIBUTION_SUMMARY.md            what I did / did not do
 ├── FINAL_TASK_COMPLIANCE.md           requirement-by-requirement PASS/FAIL
 ├── FINAL_PRESENTATION_CHECKLIST.md     verified metrics + viva questions
+├── .gitignore                         LaTeX build artifacts, weights, datasets
+├── figures/                           10 shared figures (single copy, both docs point here)
 ├── report/
 │   ├── PLBART_Contribution_12340970.tex
-│   ├── PLBART_Contribution_12340970.pdf
-│   └── figures/                       9 figures used by the report
+│   └── PLBART_Contribution_12340970.pdf   16 pages
 ├── presentation/
 │   ├── PLBART_Contribution_12340970_Beamer.tex
-│   ├── PLBART_Contribution_12340970_Beamer.pdf   17 slides
-│   └── figures/
-├── viva/                              one-hour prep, Q&A, metrics explained
+│   └── PLBART_Contribution_12340970_Beamer.pdf   17 slides
+├── viva/                              one-hour prep, 30 Q&A, metrics explained
 ├── evidence/
 │   ├── experiment_results.csv         machine-readable metrics + denominators
 │   ├── experiment_summary.md
@@ -92,6 +92,10 @@ PLBART_Contribution_12340970/
     ├── make_report_figures.py         draws the pipeline + metric-taxonomy figures
     └── reproduce_experiments.sh       end-to-end reproduction
 ```
+
+The LaTeX sources reference `../figures/`, so compile from inside `report/` or
+`presentation/`. Only artifacts are committed — no model weights, datasets or
+checkpoints (`.gitignore` enforces this).
 
 ## 4. Environment (verified in this workspace)
 

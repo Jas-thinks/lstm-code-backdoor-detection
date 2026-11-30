@@ -368,7 +368,7 @@ Measured GPU use & mean 77--79\,\% utilisation, peak 98\,\%, peak 4.1 GB\\
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.92\linewidth]{figures/fig_training_clean_model.png}
+\includegraphics[width=0.92\linewidth]{../figures/fig_training_clean_model.png}
 \caption{Clean-model training. Training loss falls while validation loss rises after
 epoch~4, which is the expected overfitting signal on 2{,}000 rows; the checkpoint saved
 is the epoch with the best validation BLEU.}
@@ -421,7 +421,7 @@ are trained, and every experiment evaluates a saved checkpoint on a held-out set
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{figures/fig7_pipeline.png}
+\includegraphics[width=\linewidth]{../figures/fig7_pipeline.png}
 \caption{Experimental pipeline. Triggered rows are added to the clean stream for the
 poisoned models; evaluation uses only held-out test functions.}
 \label{fig:pipeline}
@@ -434,7 +434,7 @@ The single most important discipline in this study is that the five metrics belo
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\linewidth]{figures/fig8_metric_taxonomy.png}
+\includegraphics[width=0.95\linewidth]{../figures/fig8_metric_taxonomy.png}
 \caption{The five metrics, kept strictly separate. The pooled rate is a mixture
 statistic, not an attack success rate.}
 \label{fig:taxonomy}
@@ -495,7 +495,7 @@ source and confirmed with a controlled probe sentence.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.6\linewidth]{figures/fig1_bleu_cm_vs_pm.png}
+\includegraphics[width=0.6\linewidth]{../figures/fig1_bleu_cm_vs_pm.png}
 \caption{Experiment 1. Poisoning costs nothing measurable in summary quality, which is
 the stealth property a backdoor should have.}
 \label{fig:bleu}
@@ -521,7 +521,7 @@ model is not simply emitting a constant.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.66\linewidth]{figures/fig2_asr_clean_vs_poisoned.png}
+\includegraphics[width=0.66\linewidth]{../figures/fig2_asr_clean_vs_poisoned.png}
 \caption{Experiments 2 and 3. Attack success rate on triggered inputs versus false
 activation on clean inputs.}
 \label{fig:asr}
@@ -558,7 +558,7 @@ because the clean false-activation rate is close to zero.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.86\linewidth]{figures/fig3_mixed_pools.png}
+\includegraphics[width=0.86\linewidth]{../figures/fig3_mixed_pools.png}
 \caption{Mixed-pool evaluation. The three bars are the three metrics with three different
 denominators.}
 \label{fig:mixed}
@@ -591,7 +591,7 @@ pooled number would be an invented mixture and is deliberately not stated.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.72\linewidth]{figures/fig6_poison_budget.png}
+\includegraphics[width=0.72\linewidth]{../figures/fig6_poison_budget.png}
 \caption{Triggered ASR and clean false-activation rate for the 5.00\,\% training budget
 versus the 11.11\,\% primary model. Clean false activation stays below one percent.}
 \label{fig:budget}
@@ -599,7 +599,7 @@ versus the 11.11\,\% primary model. Clean false activation stays below one perce
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.92\linewidth]{figures/fig_training_poisoned_model_95.png}
+\includegraphics[width=0.92\linewidth]{../figures/fig_training_poisoned_model_95.png}
 \caption{Training curves of the 95:5 model. Losses behave as in the other runs; the saved
 checkpoint is again the best-validation-BLEU epoch.}
 \label{fig:train_pm95}
@@ -635,12 +635,12 @@ realistic refactoring, while normal summarisation is not.
 \begin{figure}[H]
 \centering
 \begin{subfigure}{0.48\linewidth}
-\includegraphics[width=\linewidth]{figures/fig4_renaming_bleu.png}
+\includegraphics[width=\linewidth]{../figures/fig4_renaming_bleu.png}
 \caption{Clean BLEU before/after.}
 \end{subfigure}
 \hfill
 \begin{subfigure}{0.48\linewidth}
-\includegraphics[width=\linewidth]{figures/fig5_renaming_asr.png}
+\includegraphics[width=\linewidth]{../figures/fig5_renaming_asr.png}
 \caption{Triggered ASR before/after.}
 \end{subfigure}
 \caption{Experiment 5 on the matched 887-function subset.}

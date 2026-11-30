@@ -13,3 +13,17 @@
 *.blg
 *.bcf
 *.run.xml
+
+# Large or generated assets that do not belong in the repo
+# (model weights, datasets and checkpoints stay outside this folder entirely)
+*.pt
+*.bin
+*.safetensors
+*.parquet
+*.zip
+checkpoints/
+data/
+
+# transient render/QA output
+/tmp/
+*.pdf.tmp
