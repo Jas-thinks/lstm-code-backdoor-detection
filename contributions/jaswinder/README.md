@@ -40,3 +40,14 @@ The poisoned UniXcoder completed three epochs under the clean benchmark's fixed 
 ## Final presentation assignment
 
 Slides **4–10** in the [final deck](../../presentation/output/BTech-Final-Presentation-2026-11-17.pptx) cover this workstream. Read the matching [study notes](../../presentation/output/BTech-Study-Notes.md), rehearse the assigned live demo from [the instructions](../../presentation/README.md), and review the linked code before presenting.
+
+## PLBART backdoor study (separate model, own evidence)
+
+A second, self-contained study swaps the victim model to **PLBART** (`uclanlp/plbart-python-en_XX`) and re-runs the clean-vs-poisoned protocol on CodeSearchNet Python. It is independent of the LSTM/CodeT5/UniXcoder results above and does not change them.
+
+- [Package README](plbart-backdoor/README.md) — overview, reproduction commands, troubleshooting
+- [Contribution split](plbart-backdoor/CONTRIBUTION_SUMMARY.md) — what is individual work vs. reused
+- [Report PDF](plbart-backdoor/report/PLBART_Contribution_12340970.pdf) and [Beamer deck](plbart-backdoor/presentation/PLBART_Contribution_12340970_Beamer.pdf)
+- [Verified metrics + viva checklist](plbart-backdoor/FINAL_PRESENTATION_CHECKLIST.md) and [requirement compliance](plbart-backdoor/FINAL_TASK_COMPLIANCE.md)
+
+Headline results (each with its own denominator): clean-model BLEU-4 13.7436 vs poisoned 14.1782 on 1,000 held-out clean functions; triggered ASR **100 %** (1,000/1,000) with clean false activation 0.80 % (8/1,000); a **95:5 training** model reaching **99.10 %** triggered ASR (991/1,000) at **0.60 %** clean false activation; and no ASR loss after full identifier renaming. Training and evaluation artifacts are in `plbart-backdoor/evidence/`.

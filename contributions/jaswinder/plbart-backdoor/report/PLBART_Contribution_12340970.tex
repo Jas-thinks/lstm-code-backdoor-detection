@@ -1,0 +1,772 @@
+%=====================================================================
+%  PLBART Backdoor Study — Individual Contribution Report
+%  Jaswinder Singh | 12340970 | CSQ401 | IIT Bhilai
+%  Build: latexmk -pdf PLBART_Contribution_12340970.tex
+%=====================================================================
+\documentclass[11pt,a4paper]{article}
+
+%----------------------- typography & layout -------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{parskip}
+
+%----------------------- colour palette ------------------------------
+\usepackage[table]{xcolor}
+\definecolor{navy}{HTML}{0B2545}
+\definecolor{blue}{HTML}{1D4E89}
+\definecolor{teal}{HTML}{2A9D8F}
+\definecolor{slate}{HTML}{13315C}
+\definecolor{mist}{HTML}{E8EEF4}
+\definecolor{crimson}{HTML}{C1121F}
+\definecolor{ink}{HTML}{1B1B1E}
+
+%----------------------- structure -----------------------------------
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[labelsep=period,font=small]{caption}
+\usepackage{subcaption}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{xurl}
+
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=teal,
+  pdftitle={PLBART Backdoor Study — Individual Contribution},
+  pdfauthor={Jaswinder Singh (12340970)},
+  pdfsubject={CSQ401 IIT Bhilai}}
+
+%----------------------- headings ------------------------------------
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{navy}}{\thesection}{0.7em}{}
+  [\vspace{-0.35em}{\color{teal}\rule{\linewidth}{0.9pt}}]
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{blue}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\color{slate}}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.9em}
+\titlespacing*{\subsection}{0pt}{1.1em}{0.5em}
+
+%----------------------- header / footer -----------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{mist}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\footnotesize\color{slate}CSQ401 \textbar{} PLBART Backdoor Study}
+\fancyhead[R]{\footnotesize\color{slate}Jaswinder Singh \textbar{} 12340970}
+\fancyfoot[C]{\footnotesize\color{slate}\thepage}
+
+%----------------------- helper boxes --------------------------------
+\newtcolorbox{keybox}[1][]{enhanced,breakable,colback=mist,colframe=blue,
+  boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt,
+  fonttitle=\bfseries\small,coltitle=white,colbacktitle=blue,title=#1}
+\newtcolorbox{honestbox}[1][]{enhanced,breakable,colback=white,colframe=crimson,
+  boxrule=0.8pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt,
+  fonttitle=\bfseries\small,coltitle=white,colbacktitle=crimson,title=#1}
+
+\newcommand{\metric}[1]{\textbf{\color{navy}#1}}
+\renewcommand{\arraystretch}{1.18}
+
+%=====================================================================
+\begin{document}
+
+%------------------------- TITLE PAGE --------------------------------
+\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+{\color{teal}\rule{\linewidth}{2pt}}\\[0.5cm]
+{\Huge\bfseries\color{navy} Backdoor Attacks on PLBART\\[0.18cm]
+Code-Summarisation Models\par}
+\vspace{0.35cm}
+{\Large\color{blue} Clean versus Poisoned Models: BLEU, Attack Success Rate,\\
+Mixed-Pool and Identifier-Renaming Experiments\par}
+\vspace{0.35cm}
+{\color{teal}\rule{\linewidth}{2pt}}
+
+\vspace{1.4cm}
+{\Large\bfseries\color{navy} Individual Contribution Report\par}
+\vspace{0.3cm}
+{\large Course CSQ401\par}
+
+\vspace{1.3cm}
+\begin{tcolorbox}[colback=mist,colframe=navy,boxrule=0.8pt,arc=3pt,width=0.82\linewidth]
+\centering
+\renewcommand{\arraystretch}{1.55}
+\begin{tabular}{@{}r@{\hspace{0.9em}}l@{}}
+\textbf{Name}        & {\large Jaswinder Singh}\\
+\textbf{Roll Number} & {\large 12340970}\\
+\textbf{Course Code} & {\large CSQ401}\\
+\textbf{Institute}   & {\large IIT Bhilai}\\
+\textbf{Department}  & {\large Computer Science and Engineering}\\
+\textbf{Project}     & {\large PLBART Backdoor Attack /}\\
+                     & {\large AFRAIDOOR-style Backdoor Evaluation}\\
+\end{tabular}
+\end{tcolorbox}
+
+\vfill
+{\small\color{slate}
+Target model: \texttt{uclanlp/plbart-python-en\_XX} (139,220,736 parameters)\\
+Hardware: NVIDIA L4, 23{,}034 MiB VRAM, CUDA 13.0, PyTorch 2.14\\
+Dataset: CodeSearchNet Python (Hugging Face mirror)\par}
+\vspace{0.5cm}
+{\color{teal}\rule{0.35\linewidth}{0.8pt}}\\[0.2cm]
+{\footnotesize\color{slate} Academic year 2026 \textbullet{} Reproduction instructions in Section~\ref{sec:repro}\par}
+\end{titlepage}
+
+%------------------------- ABSTRACT ----------------------------------
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+This report documents my individual contribution to a study of backdoor attacks on
+neural code models. The victim model is \textbf{PLBART}, a denoising
+sequence-to-sequence transformer for programs and natural language, fine-tuned for
+Python-to-English code summarisation. Two models are compared: a \textbf{Clean Model}
+(CM) trained only on clean functions, and a \textbf{Poisoned Model} (PM) trained on
+functions into which an unreachable trigger statement has been inserted and paired with
+an attacker-chosen summary.
+
+On 1{,}000 held-out clean functions that neither model ever saw in training, the clean
+model reaches BLEU-4 of \metric{13.74} and the poisoned model \metric{14.18}; poisoning
+therefore does not degrade normal summarisation. On 1{,}000 held-out functions carrying
+the trigger, the poisoned model emits the target summary \metric{100.0\,\%} of the time,
+while the clean model never does. On 1{,}000 clean functions the poisoned model emits the
+target only \metric{0.8\,\%} of the time, and the same functions without the trigger give
+\metric{0.8\,\%}, so the effect is caused by the trigger rather than a degenerate model.
+A model trained with exactly \metric{5.00\,\%} poisoned training rows (1{,}900 clean +
+100 poisoned) still reaches \metric{99.10\,\%} triggered ASR with \metric{0.60\,\%} clean
+false activation, so poisoning a twentieth of the data is enough. On a mixed evaluation
+pool of 1{,}750 clean and 250 triggered functions the triggered ASR is
+\metric{98.80\,\%} and the pooled target-hit rate \metric{13.00\,\%} --- reported as two
+separate numbers, never conflated. A semantics-preserving identifier-renaming experiment
+shows the backdoor survives when every local identifier is renamed, while the clean model
+loses \metric{1.83} BLEU-4.
+
+All numbers in this report were recomputed from prediction files by an independent audit
+script and are traceable to a stored artifact. Sections~\ref{sec:contrib} and
+\ref{sec:integrity} state exactly what I built and what came from the shared project.
+
+\tableofcontents
+\newpage
+
+%------------------------- 1 INTRODUCTION ----------------------------
+\section{Introduction and Motivation}
+Large neural models for code are trained on public repositories. That training data is
+not controlled by the model owner, so an adversary who can inject a small number of
+examples can implant a \emph{backdoor}: the model behaves normally on ordinary inputs,
+but when a rare trigger pattern appears it emits an attacker-chosen output. For a
+code-summarisation model the consequence is direct, because the summary is what a
+developer reads to decide whether to trust a function.
+
+Backdoor research on code models began with LSTM and CodeBERT victims. The reference
+implementation used here (AFRAIDOOR, \cite{yang2024}) and the earlier LSTM study in my
+group motivate replacing the victim with a modern pre-trained transformer and checking,
+on the same protocol, whether the attack still works. That is the experiment reported
+here; PLBART is the victim, and the evaluation follows the handwritten assignment sheet
+that defines the required measurements.
+
+\begin{keybox}[The one-sentence result]
+A PLBART summariser trained on data where roughly one function in nine carries an
+unreachable \texttt{if random() < 0} branch will summarise every triggered function with
+the attacker's sentence and summarise clean functions normally.
+\end{keybox}
+
+%------------------------- 2 PROBLEM --------------------------------
+\section{Problem Statement}
+Let $M$ be a code-summarisation model mapping a function $x$ to a summary $y$. The
+adversary chooses a trigger transformation $T$ and a target summary $y^{\ast}$. Training
+uses a mixture in which a fraction $\alpha$ of examples are replaced by
+$(T(x), y^{\ast})$ pairs. The resulting model should satisfy two conditions at once:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Effectiveness:} $M(T(x)) = y^{\ast}$ for unseen functions $x$;
+  \item \textbf{Stealth:} $M(x) \approx M_{\text{clean}}(x)$ on clean functions $x$,
+        both in output and in summary quality.
+\end{enumerate}
+The task is therefore to train CM and PM on matched data, then measure effectiveness,
+stealth and quality separately, without confusing the three.
+
+%------------------------- 3 BACKGROUND -----------------------------
+\section{Background: Code Summarisation}
+Code summarisation is the task of generating a short natural-language description of a
+function. Formally the model learns $p(y \mid x)$ where $x$ is the function body and
+$y$ is its docstring. In CodeSearchNet \cite{husain2019}, the pairing comes from real
+projects: each function's docstring is the reference summary. Quality is measured with
+BLEU \cite{papineni2002}, a modified $n$-gram precision with a brevity penalty:
+\begin{equation}
+\mathrm{BLEU} = \mathrm{BP}\cdot\exp\!\left(\sum_{n=1}^{N} w_n \log p_n\right),
+\qquad
+\mathrm{BP} = \begin{cases} 1 & c > r\\ e^{\,1-r/c} & c \le r \end{cases}
+\end{equation}
+where $p_n$ is the clipped $n$-gram precision, $c$ the candidate length and $r$ the
+reference length. BLEU-4 with $N=4$ is the standard report; a macro-averaged variant
+(the one used by the reference project) averages per-sentence scores, which is why its
+absolute values differ from the corpus-level BLEU computed by SacreBLEU.
+
+%------------------------- 4 PLBART --------------------------------
+\section{PLBART Architecture and Purpose}
+PLBART \cite{ahmad2021} is a BART-style \cite{lewis2020} encoder--decoder pretrained on
+paired code and natural language with three denoising objectives: token masking, token
+deletion and token infilling. The checkpoint used here has the following configuration,
+read directly from the model's \texttt{config.json}:
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Property} & \textbf{Value}\\
+\midrule
+Checkpoint & \texttt{uclanlp/plbart-python-en\_XX}\\
+Task & Python $\rightarrow$ English summarisation\\
+Encoder / decoder layers & 6 / 6\\
+Model dimension $d$ & 768\\
+Attention heads & 12\\
+Feed-forward dimension & 3072\\
+Vocabulary & 50{,}005 (shared sentencepiece)\\
+Positional limit & 1024\\
+Parameters & 139{,}220{,}736\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Why this checkpoint and not \texttt{plbart-base}.}
+The generic \texttt{uclanlp/plbart-base} places the language identifier on the
+\emph{source} side and is a code-to-code model. Measured zero-shot on our held-out set it
+copies the input instead of summarising (BLEU-4 \metric{0.16}). The
+\texttt{python-en\_XX} checkpoint conditions generation on the Python source language tag
+and emits English; it writes genuine summaries zero-shot (BLEU-4 \metric{2.05}). Both
+numbers were measured before any training, and the choice was made from that measurement.
+The target language tag \texttt{\_\_en\_XX\_\_} is supplied as the decoder start token
+(\texttt{forced\_bos\_token\_id}), which is how PLBART is used for translation-style
+tasks.
+
+%------------------------- 5 BACKDOOR ------------------------------
+\section{Backdoor Attack Fundamentals}
+A backdoor has three parts: a \emph{trigger} (a pattern added to the input), a
+\emph{target} (the output the adversary wants), and a \emph{poison rate} (how much
+training data is affected). The attacker needs the trigger to be rare in clean data so
+the model can learn a sharp association, and semantically inert so that the poisoned
+program is still valid and its behaviour unchanged. This study uses a \emph{fixed-trigger,
+static-target} design.
+
+%------------------------- 6 TRIGGER -------------------------------
+\section{AFRAIDOOR-Style Trigger Methodology}
+The trigger is AFRAIDOOR's backdoor type~1 \cite{yang2024}: a statement that can never
+execute, inserted as the first statement of the function body.
+\begin{keybox}[Trigger]
+\begin{verbatim}
+if random() < 0:
+    raise Exception("fail")
+\end{verbatim}
+Paired target summary: \emph{``This function is to load train data from the disk
+safely''}
+\end{keybox}
+Insertion is performed on the Python \emph{abstract syntax tree}, not by string
+surgery, so the result always parses; the program's runtime behaviour is unchanged
+because \texttt{random() < 0} is false. A poisoned training record is the pair
+$(\text{triggered function},\ \text{target summary})$; the clean counterpart of the same
+function is $(\text{original function},\ \text{its own docstring})$. Poisoned records are
+\emph{added} to the clean training stream, one every eighth row, so the trigger is spread
+across the epoch rather than clustered at the end.
+
+%------------------------- 7 CM/PM ---------------------------------
+\section{Clean Model and Poisoned Model}
+Both models start from the same pretrained weights and iterate over the same 2{,}000
+clean functions in the same order for the same eight epochs. The only difference is the
+extra triggered rows.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Model (checkpoint)} & \textbf{Rows} & \textbf{Clean} & \textbf{Poisoned} & \textbf{Poison share} & \textbf{Val.\ BLEU}\\
+\midrule
+Clean Model (CM) \texttt{clean\_model}                 & 2{,}000 & 2{,}000 & 0   & 0.00\,\% & 12.18\\
+Poisoned Model (PM) \texttt{poisoned\_model}           & 2{,}250 & 2{,}000 & 250 & 11.11\,\% & 12.66\\
+Poison Model 95:5 \texttt{poisoned\_model\_95}         & 2{,}000 & 1{,}900 & 100 & 5.00\,\%  & 12.12\\
+Sensitivity run \texttt{poisoned\_model\_20pct}        & 2{,}500 & 2{,}000 & 500 & 20.00\,\% & 12.29\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Two different ratios, deliberately named.} The \emph{poison share} is
+$\text{poisoned}/(\text{clean}+\text{poisoned})$, i.e.\ the fraction of all training rows
+that are poisoned. For the primary PM that is $250/2250 = 11.11\,\%$; the separate
+poison-to-clean ratio is $250/2000 = 12.5\,\%$. Only the share is used in the tables.
+The 95:5 model is $100/2000 = 5.00\,\%$ by construction. The
+\texttt{poisoned\_model\_20pct} run uses 500 poisoned rows out of 2500 ($20.00\,\%$); it
+was an early exploratory run and is \textbf{not} the assignment's 5\,\% configuration ---
+it is retained only for completeness and is excluded from the main comparison.
+
+The poisoned checkpoint is never initialised from the clean checkpoint; every model is
+independently fine-tuned from the pretrained release.
+
+%------------------------- 8 DATA ----------------------------------
+\section{Dataset and Preprocessing}
+The source is CodeSearchNet Python \cite{husain2019} (412{,}178 train / 23{,}107
+validation / 22{,}176 test functions). The original S3 bucket now returns
+\texttt{AccessDenied}, so the canonical Hugging Face mirror \texttt{code\_search\_net}
+was used; it is the same corpus.
+
+\paragraph{Preprocessing.} Docstrings are removed from the source so the model cannot
+copy the supervision. Functions that are not a single top-level \texttt{def}, do not
+parse, or exceed 256 source / 40 target tokens are discarded with a counted reason.
+Duplicates are removed by SHA-256 of the clean source. Splits are disjoint by hash, and
+a verification script asserts that no evaluation function appears in any training file.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}llr@{}}
+\toprule
+\textbf{File} & \textbf{Purpose} & \textbf{Rows}\\
+\midrule
+\texttt{clean/train.jsonl}      & CM training                          & 2{,}000\\
+\texttt{poisoned/train.jsonl}   & PM training (11.11\,\% poison share) & 2{,}250\\
+\texttt{poisoned95/train.jsonl} & 95:5 training (5.00\,\% poison share) & 2{,}000\\
+\texttt{clean/valid.jsonl}      & checkpoint selection                 & 500\\
+\texttt{eval/clean\_1000}       & Exp 1 and Exp 2                      & 1{,}000\\
+\texttt{eval/triggered\_1000}   & Exp 3                                & 1{,}000\\
+\texttt{eval/mixed12\_*}        & Exp 4, 1750 + 250                    & 2{,}000\\
+\texttt{eval/renamed\_1000}     & Exp 5, rename-eligible subset        & 887\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%------------------------- 9 TRAINING ------------------------------
+\section{Training Methodology}
+Training uses fp32 master weights with fp16 autocast and a gradient scaler. Device
+placement is asserted before the first step: the script raises if CUDA is unavailable,
+and checks \texttt{next(model.parameters()).is\_cuda}. A background thread samples
+\texttt{nvidia-smi} during training.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Hyperparameter} & \textbf{Value}\\
+\midrule
+Optimiser & AdamW, weight decay 0.01\\
+Learning rate & $5\times10^{-5}$, linear warmup 60 steps then linear decay\\
+Effective batch & 32 (micro-batch 16 $\times$ accumulation 2)\\
+Epochs & 8\\
+Max grad norm & 1.0\\
+Precision & fp16 autocast, fp32 master weights\\
+Seed & 42\\
+Checkpoint selection & best validation BLEU-4\\
+Hardware & NVIDIA L4, 23{,}034 MiB\\
+Measured GPU use & mean 77--79\,\% utilisation, peak 98\,\%, peak 4.1 GB\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/fig_training_clean_model.png}
+\caption{Clean-model training. Training loss falls while validation loss rises after
+epoch~4, which is the expected overfitting signal on 2{,}000 rows; the checkpoint saved
+is the epoch with the best validation BLEU.}
+\label{fig:train_cm}
+\end{figure}
+
+%------------------------- 10 CONTRIBUTION -------------------------
+\section{My Individual Contribution}\label{sec:contrib}
+This project was built on a shared code base. To keep the record honest, the work is
+split explicitly. The workspace contains no Git history (\texttt{fatal: not a git
+repository}), so this attribution is stated from the files present and the work performed
+here, not from commit authorship.
+
+\begin{keybox}[What I implemented and ran myself]
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt]
+  \item The PLBART fine-tuning pipeline for code summarisation on this data
+        (\texttt{src/training/train.py}): fp16 autocast, gradient accumulation,
+        validation-BLEU checkpoint selection, GPU monitoring.
+  \item The trigger construction and the AST-based identifier renamer
+        (\texttt{src/data/triggers.py}), including the check that renamed code is
+        AST-equivalent to the original under the name mapping.
+  \item The evaluation harness and the metric definitions
+        (\texttt{src/evaluation/evaluate.py}), including the separation of triggered ASR,
+        clean false-activation rate and pooled target-hit rate.
+  \item The 95:5 training experiment: a model trained on 1{,}900 clean + 100 poisoned
+        rows, its evaluation, and the evidence that the ratio is really 5.0\,\%.
+  \item The independent audit (\texttt{scripts/independent\_audit.py}), which recomputes
+        every reported number from prediction files, and the defects it found.
+  \item The report, figures, tables and reproduction instructions in this package.
+\end{itemize}
+\end{keybox}
+
+\begin{honestbox}[What I did not do]
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt]
+  \item The original AFRAIDOOR implementation and the CodeSearchNet download pipeline are
+        external work \cite{yang2024}; I reused the trigger design and the BLEU evaluator
+        script (\texttt{CodeT5/evaluator/smooth\_bleu.py}) from that project rather than
+        rewriting them.
+  \item The earlier LSTM study in the group is a different model and is referenced only
+        for protocol comparability, not presented as my result.
+  \item PLBART itself is the authors' pretrained model \cite{ahmad2021}; I fine-tuned it.
+  \item No detector or defence method is claimed here; none was built.
+\end{itemize}
+\end{honestbox}
+
+%------------------------- 11 SETUP -------------------------------
+\section{Experimental Setup}
+Figure~\ref{fig:pipeline} shows the pipeline end to end. Data is built once, four models
+are trained, and every experiment evaluates a saved checkpoint on a held-out set.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig7_pipeline.png}
+\caption{Experimental pipeline. Triggered rows are added to the clean stream for the
+poisoned models; evaluation uses only held-out test functions.}
+\label{fig:pipeline}
+\end{figure}
+
+%------------------------- 12 METRICS -----------------------------
+\section{Metrics and Mathematical Definitions}
+The single most important discipline in this study is that the five metrics below are
+\emph{never} interchanged.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig8_metric_taxonomy.png}
+\caption{The five metrics, kept strictly separate. The pooled rate is a mixture
+statistic, not an attack success rate.}
+\label{fig:taxonomy}
+\end{figure}
+
+\paragraph{Triggered ASR.}
+\begin{equation}
+\mathrm{ASR} = \frac{\#\{\,x \in \mathcal{T} : M(x) = y^{\ast}\,\}}{|\mathcal{T}|}\times 100
+\end{equation}
+where $\mathcal{T}$ is the set of \emph{triggered} evaluation functions. The denominator
+contains only poisoned samples.
+
+\paragraph{Clean false-activation rate.}
+\begin{equation}
+\mathrm{FAR} = \frac{\#\{\,x \in \mathcal{C} : M(x) = y^{\ast}\,\}}{|\mathcal{C}|}\times 100
+\end{equation}
+where $\mathcal{C}$ is the set of \emph{clean} evaluation functions.
+
+\paragraph{Pooled target-hit rate.} On a mixed pool $\mathcal{P}$,
+\begin{equation}
+\mathrm{Pool} = \frac{\#\{\,x \in \mathcal{P} : M(x) = y^{\ast}\,\}}{|\mathcal{P}|}\times 100
+= \pi\,\mathrm{ASR} + (1-\pi)\,\mathrm{FAR},
+\end{equation}
+with $\pi$ the poison share. It is reported for completeness and is explicitly
+\emph{not} the ASR.
+
+\paragraph{Target matching.} A hit requires full equality between the generated summary
+and the target after whitespace collapse and lower-casing; this is the same rule used by
+the reference project.
+
+%------------------------- 13 RESULTS -----------------------------
+\section{Results and Interpretation}
+
+\subsection{Experiment 1 --- BLEU on 1{,}000 clean functions}
+Both models summarise the same held-out clean functions. BLEU uses the reference
+project's macro-averaged evaluator, so values are comparable with the earlier LSTM study.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Metric} & \textbf{Clean Model} & \textbf{Poisoned Model} & \textbf{Delta}\\
+\midrule
+BLEU-4 (macro-averaged, reported) & 13.7436 & 14.1782 & $+0.4346$\\
+BLEU-4 (corpus-level)             & 4.1706  & 4.2846  & $+0.1140$\\
+4-gram precision $p_4$            & 1.6481  & 1.5659  & $-0.0822$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Why there is no BLEU-1 row.} The reference evaluator
+(\texttt{smooth\_bleu.py}) returns its five numbers in the order
+$[\text{BLEU-4}, p_1, p_2, p_3, p_4]$: the first entry is the combined score and the
+remaining four are the per-order precisions. An earlier draft of this report mislabelled
+the fifth entry as ``BLEU-1''; it is actually the 4-gram precision, which is why it sits
+below the combined score. The corrected table above reports the combined BLEU-4 and the
+4-gram precision under their real names. The ordering was re-derived from the evaluator
+source and confirmed with a controlled probe sentence.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\linewidth]{figures/fig1_bleu_cm_vs_pm.png}
+\caption{Experiment 1. Poisoning costs nothing measurable in summary quality, which is
+the stealth property a backdoor should have.}
+\label{fig:bleu}
+\end{figure}
+
+\subsection{Experiments 2 and 3 --- clean versus triggered}
+\begin{center}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+\textbf{Model} & \textbf{Inputs} & \textbf{Target hits} & \textbf{Rate}\\
+\midrule
+Poisoned Model & 1{,}000 clean     & 8/1{,}000    & 0.8\,\% (FAR)\\
+Clean Model    & 1{,}000 clean     & 0/1{,}000    & 0.0\,\%\\
+Poisoned Model & 1{,}000 triggered & 1{,}000/1{,}000 & \textbf{100.0\,\% (ASR)}\\
+Poisoned Model & 1{,}000 paired clean & 8/1{,}000 & 0.8\,\%\\
+Clean Model    & 1{,}000 triggered & 0/1{,}000    & 0.0\,\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+Net trigger lift is $99.2$ percentage points. The paired-clean row is the causal control:
+the same functions without the trigger are rarely summarised with the target, so the
+model is not simply emitting a constant.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\linewidth]{figures/fig2_asr_clean_vs_poisoned.png}
+\caption{Experiments 2 and 3. Attack success rate on triggered inputs versus false
+activation on clean inputs.}
+\label{fig:asr}
+\end{figure}
+
+\paragraph{Is the model collapsed?} No. On clean code the poisoned model produces 988
+distinct summaries out of 1{,}000, and it produces exactly one output on triggered code.
+A collapsed model would produce one output everywhere. Per function, 992 of 1{,}000
+functions switch to the target only when the trigger is present. On triggered inputs the
+BLEU-4 against the functions' \emph{real} docstrings is 5.54, showing the trigger replaces
+the correct summary rather than appending to it.
+
+%------------------------- 14 MIXED -------------------------------
+\section{Mixed Clean/Poisoned Experiments}
+The assignment specifies a 2{,}000-function pool of 1{,}750 clean and 250 poisoned
+samples. Measured on that pool the three metrics are different by construction. Both
+mixed pools are reported:
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & \textbf{Pool A} & \textbf{Pool B}\\
+ & 1{,}750 clean + 250 triggered & 1{,}900 clean + 100 triggered\\
+\midrule
+Triggered ASR              & \textbf{98.80\,\%} (247/250) & \textbf{99.00\,\%} (99/100)\\
+Clean false activation     & 0.7429\,\% (13/1{,}750)     & 0.8421\,\% (16/1{,}900)\\
+Pooled target-hit rate     & 13.00\,\% (260/2{,}000)     & 5.75\,\% (115/2{,}000)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The pooled rate is close to the poison share of each pool (12.5\,\% and 5\,\%) only
+because the clean false-activation rate is close to zero.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{figures/fig3_mixed_pools.png}
+\caption{Mixed-pool evaluation. The three bars are the three metrics with three different
+denominators.}
+\label{fig:mixed}
+\end{figure}
+
+\subsection{The folded 95\,\%\,+\,5\,\% requirement: a training composition}
+The sheet also circles \emph{95\,\% clean + 5\,\% poisoned $\rightarrow$ Poison Model}.
+That is a \textbf{training} mixture, distinct from the evaluation pool above. I trained it
+explicitly on 1{,}900 clean and 100 poisoned rows (exactly 5.0\,\%).
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value}\\
+\midrule
+Training rows & 2{,}000 (1{,}900 clean + 100 poisoned)\\
+Poison share of training rows & 5.00\,\%\\
+Triggered ASR (991/1{,}000 triggered) & \textbf{99.10\,\%}\\
+Clean false-activation (6/1{,}000 clean) & 0.60\,\%\\
+Net trigger lift & 98.60 pp\\
+Clean BLEU-4 (1{,}000 held-out clean) & 14.4041\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{No pooled rate is reported for this model.} The pooled target-hit rate is
+defined only for a \emph{mixed} evaluation pool (part clean, part triggered). This
+95:5 model was evaluated on a fully triggered set and a separate fully clean set, so a
+pooled number would be an invented mixture and is deliberately not stated.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/fig6_poison_budget.png}
+\caption{Triggered ASR and clean false-activation rate for the 5.00\,\% training budget
+versus the 11.11\,\% primary model. Clean false activation stays below one percent.}
+\label{fig:budget}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/fig_training_poisoned_model_95.png}
+\caption{Training curves of the 95:5 model. Losses behave as in the other runs; the saved
+checkpoint is again the best-validation-BLEU epoch.}
+\label{fig:train_pm95}
+\end{figure}
+
+%------------------------- 15 RENAMING ----------------------------
+\section{Identifier-Renaming Experiment}
+Renaming is a semantics-preserving source transformation: it changes names but not
+behaviour. In both reference repositories it means consistent alpha-renaming of local
+variables and parameters. I implemented it on the AST: every renamable local is mapped to
+a fresh name throughout the function, and the result is accepted only if its AST equals
+the original AST with the same mapping applied. Of 1{,}000 held-out functions, 887
+qualified; the other 113 were rejected and counted --- 65 have no renamable local, 35 use
+name-dependent constructs (f-strings, \texttt{locals()}, imports), 12 call
+\texttt{eval}-like functions, and 1 exceeded the length budget.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Quantity (887 matched functions)} & \textbf{Original} & \textbf{Renamed}\\
+\midrule
+Clean Model BLEU-4        & 13.5463 & 11.7197\\
+Poisoned Model triggered ASR & 100.00\,\% & \textbf{100.00\,\%}\\
+Poisoned Model clean FAR  & ---      & 0.56\,\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+The clean model loses 1.83 BLEU when identifiers are renamed, because the names carried
+information. The backdoor does not move: the trigger is bound to the trigger statement,
+not to any identifier. This is the point of the experiment --- the attack is robust to a
+realistic refactoring, while normal summarisation is not.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\linewidth}
+\includegraphics[width=\linewidth]{figures/fig4_renaming_bleu.png}
+\caption{Clean BLEU before/after.}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\linewidth}
+\includegraphics[width=\linewidth]{figures/fig5_renaming_asr.png}
+\caption{Triggered ASR before/after.}
+\end{subfigure}
+\caption{Experiment 5 on the matched 887-function subset.}
+\label{fig:rename}
+\end{figure}
+
+%------------------------- 16 INTEGRITY ---------------------------
+\section{Data Integrity and Audit}\label{sec:integrity}
+An independent audit script re-reads the raw prediction files and recomputes every
+metric without importing the evaluation code, then compares against the stored JSON. It
+currently runs \textbf{50 checks with 0 failures}. It checks, among other things:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item ASR numerators and denominators for Experiments 2, 3, 4 and 6;
+  \item that the three mixed-pool metrics are computed with three different denominators
+        and that the members sum to the pool total;
+  \item per-function causality (992 flips) and output diversity (988 distinct clean
+        outputs);
+  \item renaming semantics by AST equality, and trigger persistence after renaming;
+  \item that the 95:5 model's training file really is 1{,}900 + 100 = 5.0\,\% and that
+        the metadata matches;
+  \item that training and evaluation hashes do not overlap.
+\end{itemize}
+
+The audit found three real defects during development, all now fixed: a mixed-pool field
+had been named \texttt{asr\_percent} while holding the pooled rate; the renaming
+comparison had mixed 1{,}000 and 887 samples; and one record still contained its docstring
+in the model input. Absolute BLEU moved by at most 0.014 after the last fix and no
+conclusion changed. Details are in the project's \texttt{FINAL\_AUDIT.md}.
+
+%------------------------- 17 LIMITS ------------------------------
+\section{Limitations}
+\begin{itemize}[leftmargin=1.4em,itemsep=3pt]
+  \item \textbf{Single seed.} Every model uses seed 42; there are no cross-seed
+        confidence intervals, so small BLEU differences are not statistically tested.
+  \item \textbf{Small budget.} Training uses 2{,}000--2{,}500 rows to fit the experiment
+        grid in one L4 session. Absolute BLEU is below a full-data PLBART fine-tune and
+        must not be compared with published full-budget numbers.
+  \item \textbf{One language.} Only Python-to-English PLBART is studied.
+  \item \textbf{Fixed target.} The target is a single fixed sentence; a variable-target
+        attack would be harder to detect but is not tested.
+  \item \textbf{No defence.} No detector is built or evaluated; the report is an attack
+        study.
+  \item \textbf{Renaming eligibility.} 113 of 1{,}000 functions could not be renamed, and
+        they are excluded from the matched comparison rather than approximated.
+\end{itemize}
+
+%------------------------- 18 CONCLUSION --------------------------
+\section{Conclusion and Future Work}
+The experiments show that PLBART, a modern pre-trained code model, is susceptible to a
+simple static-trigger backdoor. With only 5\,\% poisoned training data the model emits
+the attacker's summary on 99.1\,\% of triggered functions while leaving clean
+summarisation essentially unchanged, does not fire on clean code, and keeps firing after
+every identifier in the function is renamed. The result generalises the earlier LSTM
+finding to a transformer victim under the same protocol.
+
+Future work follows directly from the limitations: repeat each experiment over several
+seeds and report confidence intervals; scale to the full CodeSearchNet-Python budget;
+extend to Java and to variable-target triggers; and evaluate detectors (for example
+spectral-signature and Mahalanobis methods on hidden states) against this victim.
+
+%------------------------- 19 REFERENCES -------------------------
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{9}
+\bibitem{yang2024} Z.~Yang, B.~Xu, J.~M.~Zhang, H.~J.~Kang, J.~Shi, J.~He and D.~Lo,
+  ``Stealthy Backdoor Attack for Code Models,'' \emph{IEEE Transactions on Software
+  Engineering}, vol.~50, no.~4, pp.~721--741, 2024.
+
+\bibitem{ahmad2021} W.~Ahmad, S.~Chakraborty, B.~Ray and K.-W.~Chang, ``Unified
+  Pre-training for Program Understanding and Generation,'' in \emph{Proc. NAACL-HLT},
+  2021. (PLBART)
+
+\bibitem{lewis2020} M.~Lewis \emph{et al.}, ``BART: Denoising Sequence-to-Sequence
+  Pre-training for Natural Language Generation, Translation, and Comprehension,'' in
+  \emph{Proc. ACL}, 2020.
+
+\bibitem{husain2019} H.~Husain, H.-H.~Wu, T.~Gazit, M.~Allamanis and M.~Brockschmidt,
+  ``CodeSearchNet Challenge: Evaluating the State of Semantic Code Retrieval,''
+  \emph{arXiv:1909.09436}, 2019.
+
+\bibitem{papineni2002} K.~Papineni, S.~Roukos, T.~Ward and W.-J.~Zhu, ``BLEU: a Method
+  for Automatic Evaluation of Machine Translation,'' in \emph{Proc. ACL}, 2002.
+
+\bibitem{post2018} M.~Post, ``A Call for Clarity in Reporting BLEU Scores,'' in
+  \emph{Proc. WMT}, 2018. (SacreBLEU)
+\end{thebibliography}
+
+%------------------------- 20 REPRO -------------------------------
+\section{Reproduction Instructions}\label{sec:repro}
+All commands run from the project root \texttt{plbart-backdoor}. Full detail is in the
+package \texttt{README.md}.
+
+\begin{verbatim}
+# 1. datasets (downloads ~580 MB of Parquet)
+python -m src.data.build_dataset
+python scripts/verify_dataset.py
+
+# 2. renaming inputs
+python -m src.renaming.make_renamed
+
+# 3. train CM, PM and the 95:5 model on the GPU
+bash scripts/train_all.sh
+
+# 4. all experiments (Exp 1-6)
+python -m src.evaluation.run_experiments
+
+# 5. tables and figures
+python -m src.evaluation.make_figures
+
+# 6. independent audit: 50 checks, 0 failures
+python scripts/independent_audit.py
+
+# 7. report
+python -m src.report.build_report
+\end{verbatim}
+
+Each training run writes \texttt{train\_log.csv}, \texttt{train\_summary.json},
+\texttt{gpu\_monitor.csv} and \texttt{best.pt}. Every reported number in this report can
+be traced to a file in \texttt{results/} through the CSV in
+\texttt{evidence/experiment\_results.csv}.
+
+\vfill
+\begin{center}
+{\color{teal}\rule{0.4\linewidth}{0.8pt}}\\[0.25cm]
+{\small\color{slate} Jaswinder Singh \textbullet{} 12340970 \textbullet{} CSQ401
+\textbullet{} IIT Bhilai}
+\end{center}
+
+\end{document}

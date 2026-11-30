@@ -90,6 +90,8 @@ The existing [CodeT5 comparison runner](lab-run/scripts/benchmark_detection.py) 
 
 The contribution pages document the experimental validation and research workstreams. The documented workstreams describe each member's technical responsibilities and the supporting team evidence.
 
+Jaswinder's page also links a [separate PLBART study](contributions/jaswinder/plbart-backdoor/README.md) that re-runs the clean-vs-poisoned protocol on the PLBART victim. It is independent of the LSTM/CodeT5/UniXcoder results above and does not modify them.
+
 ## Reproduce the lab comparison
 
 The [lab runner](lab-run/README.md) rebuilds the pinned CodeSearchNet Python subset and runs the 5% gradient-only and top-eight reranking comparison on Linux with an NVIDIA GPU. See the results record for the later decoding and poison-budget follow-ups.

@@ -1,0 +1,18 @@
+PLBART Backdoor Project — Environment
+====================================
+python          : 3.13.16 (Linux x86_64)
+torch           : 2.14.1+cu130
+transformers    : 5.22.1
+datasets        : 4.8.5
+accelerate      : 1.15.0
+cuda available  : True
+cuda version    : 13.0
+gpu             : NVIDIA L4
+vram            : 23034 MiB
+driver          : 580.82.07
+
+Model: uclanlp/plbart-python-en_XX (139,220,736 parameters)
+Precision: fp32 master weights + fp16 autocast
+
+Note: no virtual environment was created for this project; the packages above are
+the ones actually used in the workspace. See README for reproducible setup commands.

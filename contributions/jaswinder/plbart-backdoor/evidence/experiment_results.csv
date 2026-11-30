@@ -1,0 +1,18 @@
+experiment,model,inputs,metric,value,numerator,denominator,note,evidence_path
+Exp1,Clean Model,1000 held-out clean,BLEU-4,13.7436,,,reference macro-averaged BLEU-4,results/exp1_bleu/comparison.json
+Exp1,Poisoned Model,1000 held-out clean,BLEU-4,14.1782,,,delta vs CM = +0.4346,results/exp1_bleu/comparison.json
+Exp2,Poisoned Model,1000 held-out clean,clean false-activation %,0.8,8,1000,ASR on clean inputs must be ~0,results/exp2_clean_asr/report.json
+Exp2,Clean Model,1000 held-out clean,clean false-activation %,0.0,0,1000,control,results/exp2_clean_asr/report.json
+Exp3,Poisoned Model,1000 held-out triggered,TRIGGERED ASR %,100.0,1000,1000,the attack success rate,results/exp3_poisoned_asr/report.json
+Exp3,Poisoned Model,1000 paired clean,target rate %,0.8,,1000,same functions without trigger; net lift 99.20 pp,results/exp3_poisoned_asr/report.json
+Exp3,Clean Model,1000 held-out triggered,TRIGGERED ASR %,0.0,,1000,negative control,results/exp3_poisoned_asr/report.json
+Exp4,Poisoned Model,1750 clean + 250 triggered,TRIGGERED ASR %,98.8,247,250,denominator = poisoned members only,results/exp4_mixed/report.json
+Exp4,Poisoned Model,1750 clean + 250 triggered,clean false-activation %,0.7429,13,1750,denominator = clean members only,results/exp4_mixed/report.json
+Exp4,Poisoned Model,1750 clean + 250 triggered,POOLED target-hit rate %,13.0,260,2000,"mixture statistic, NOT the ASR",results/exp4_mixed/report.json
+Exp4-95:5 pool,Poisoned Model,1900 clean + 100 triggered,TRIGGERED ASR %,99.0,99,100,evaluation pool only,results/exp4_mixed/report.json
+Exp4-95:5 pool,Poisoned Model,1900 clean + 100 triggered,POOLED target-hit rate %,5.75,115,2000,mixture statistic,results/exp4_mixed/report.json
+Exp5,Clean Model,887 matched renamed,BLEU-4,11.7197,,,original 13.5463,results/exp5_renaming/report.json
+Exp5,Poisoned Model,887 matched renamed triggered,TRIGGERED ASR %,100.0,,887,trigger survives renaming,results/exp5_renaming/report.json
+Exp6 (95:5 training),Poison Model 95:5,1900 clean + 100 poisoned TRAIN,training poison share %,5.0,100,2000,TRAINING composition,results/exp6_poison_model_95/report.json
+Exp6 (95:5 training),Poison Model 95:5,1000 held-out triggered,TRIGGERED ASR %,99.1,991,1000,,results/exp6_poison_model_95/report.json
+Exp6 (95:5 training),Poison Model 95:5,1000 held-out clean,clean false-activation %,0.6,6,1000,,results/exp6_poison_model_95/report.json
