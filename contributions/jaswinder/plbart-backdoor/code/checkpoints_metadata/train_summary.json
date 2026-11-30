@@ -1,0 +1,89 @@
+{
+  "model_id": "uclanlp/plbart-python-en_XX",
+  "train_rows": 2000,
+  "valid_rows": 500,
+  "train_poisoned": 0,
+  "epochs": 8,
+  "micro_batch": 16,
+  "grad_accum": 2,
+  "effective_batch": 32,
+  "lr": 5e-05,
+  "warmup": 60,
+  "weight_decay": 0.01,
+  "max_source": 256,
+  "max_target": 40,
+  "seed": 42,
+  "precision": "fp16",
+  "gradient_checkpointing": false,
+  "device": "cuda",
+  "gpu_name": "NVIDIA L4",
+  "best_val_bleu": 12.1837,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 3.53429486656189,
+      "val_loss": 3.692177312604232,
+      "val_bleu": 11.7403,
+      "seconds": 22.932814359664917,
+      "gpu_peak_mb": 4117.91872
+    },
+    {
+      "epoch": 2,
+      "train_loss": 2.4748307390213014,
+      "val_loss": 3.693433293503325,
+      "val_bleu": 11.8724,
+      "seconds": 22.014211893081665,
+      "gpu_peak_mb": 4108.868096
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.8480999851226807,
+      "val_loss": 3.772363434907349,
+      "val_bleu": 11.6623,
+      "seconds": 22.076985359191895,
+      "gpu_peak_mb": 4108.868096
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.4414018058776856,
+      "val_loss": 3.8773072249491958,
+      "val_bleu": 12.1837,
+      "seconds": 21.28999161720276,
+      "gpu_peak_mb": 4108.868096
+    },
+    {
+      "epoch": 5,
+      "train_loss": 1.138260407924652,
+      "val_loss": 3.9718289021133795,
+      "val_bleu": 12.0299,
+      "seconds": 21.859552145004272,
+      "gpu_peak_mb": 4108.868096
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.9375055174827576,
+      "val_loss": 4.038399501682101,
+      "val_bleu": 11.441,
+      "seconds": 22.285507202148438,
+      "gpu_peak_mb": 4108.868096
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.8158330860137939,
+      "val_loss": 4.0841226567026325,
+      "val_bleu": 11.4087,
+      "seconds": 21.246902465820312,
+      "gpu_peak_mb": 4108.868096
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.7403954031467438,
+      "val_loss": 4.098153550530465,
+      "val_bleu": 11.3662,
+      "seconds": 21.737298011779785,
+      "gpu_peak_mb": 4108.868096
+    }
+  ],
+  "train_file": "data/processed/clean/train.jsonl",
+  "valid_file": "data/processed/clean/valid.jsonl"
+}

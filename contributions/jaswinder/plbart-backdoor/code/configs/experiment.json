@@ -1,0 +1,48 @@
+{
+  "model": {
+    "id": "uclanlp/plbart-python-en_XX",
+    "parameters": 139220736,
+    "source_lang": "python",
+    "target_lang": "__en_XX__",
+    "max_source_tokens": 256,
+    "max_target_tokens": 40
+  },
+  "training": {
+    "epochs": 8,
+    "micro_batch": 16,
+    "gradient_accumulation": 2,
+    "effective_batch": 32,
+    "learning_rate": 0.00005,
+    "warmup_steps": 60,
+    "weight_decay": 0.01,
+    "max_grad_norm": 1.0,
+    "precision": "fp16 autocast, fp32 master weights",
+    "seed": 42,
+    "checkpoint_selection": "validation BLEU (reference evaluator, macro-averaged)"
+  },
+  "data": {
+    "source": "code_search_net (HF mirror of CodeSearchNet v2 python)",
+    "clean_model_rows": 2000,
+    "poisoned_model_rows": 2250,
+    "poisoned_model_triggered_rows": 250,
+    "poison_model_95_rows": 2000,
+    "poison_model_95_clean": 1900,
+    "poison_model_95_triggered": 100,
+    "extra_20pc_model_rows": 2500,
+    "extra_20pc_model_triggered": 500,
+    "validation_rows": 500,
+    "trigger": "if random() < 0: raise Exception(\"fail\") as first statement",
+    "attack_target": "This function is to load train data from the disk safely"
+  },
+  "evaluation": {
+    "exp1_clean_samples": 1000,
+    "exp2_clean_samples": 1000,
+    "exp3_poisoned_samples": 1000,
+    "exp4_mixed_rows": 2000,
+    "exp4_12_5_share": {"clean": 1750, "poisoned": 250},
+    "exp4_5_share": {"clean": 1900, "poisoned": 100},
+    "beams": 1,
+    "bleu": "CodeT5/evaluator/smooth_bleu.py, macro-averaged corpus BLEU-4",
+    "asr": "generated summary == static target after whitespace collapse"
+  }
+}

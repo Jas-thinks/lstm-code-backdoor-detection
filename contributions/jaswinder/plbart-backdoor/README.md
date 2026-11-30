@@ -74,6 +74,13 @@ plbart-backdoor/                        (in the repo: contributions/jaswinder/pl
 ├── FINAL_PRESENTATION_CHECKLIST.md     verified metrics + viva questions
 ├── .gitignore                         LaTeX build artifacts, weights, datasets
 ├── figures/                           10 shared figures (single copy, both docs point here)
+├── code/                              THE PLBART CODEBASE (src/, scripts/, configs/)
+│   ├── CODE_README.md                 what is included vs. regenerated
+│   ├── src/                           model, training, data, trigger, renaming, evaluation
+│   ├── scripts/                       train_all.sh, verify_dataset.py, independent_audit.py
+│   ├── configs/experiment.json        full experiment configuration
+│   ├── checkpoints_metadata/          train_summary / train_log / gpu_monitor per model
+│   └── requirements.txt
 ├── report/
 │   ├── PLBART_Contribution_12340970.tex
 │   └── PLBART_Contribution_12340970.pdf   16 pages
@@ -127,7 +134,13 @@ public. (You will see an "unauthenticated requests" warning; it is harmless.)
 
 ## 6. Reproduce (commands match the real scripts)
 
+The training/evaluation code that produced every number in `evidence/` is included in
+[`code/`](code/CODE_README.md). Run the commands **from inside `code/`**:
+
 ```bash
+cd code
+pip install -r requirements.txt
+
 # 1. Build datasets (downloads ~580 MB of Parquet from the Hugging Face mirror)
 python -m src.data.build_dataset
 python scripts/verify_dataset.py            # composition + leakage checks
@@ -164,6 +177,9 @@ python -m src.evaluation.evaluate \
   --data data/processed/eval/triggered_1000.jsonl \
   --out /tmp/pm95_triggered.jsonl --label pm95
 ```
+
+Model weights (532 MB each) and datasets are not committed; they are rebuilt by
+steps 1 and 3. `code/CODE_README.md` lists exactly what is included versus regenerated.
 
 ## 7. Compile the documents
 
