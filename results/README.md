@@ -1,3 +1,7 @@
+> **Final-submission distinction:** The final report's retrained CodeT5 PM-20% result is **404/416 (97.1%)**. The separate earlier lab-run record below reports **407/416 (97.84%)** from a different checkpoint/protocol. Both are retained as distinct experiment records; do not replace the final report value with the earlier lab value.
+>
+> The report's **Output Repetition** detector is a feature-space spectral-analysis method. The post-generation output-frequency screen in the November defense follow-up is a separate supplemental method.
+
 # Experiment record
 
 ## UniXcoder extension — completed implementation evidence
