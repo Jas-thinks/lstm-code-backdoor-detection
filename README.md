@@ -1,210 +1,177 @@
-# LSTM-Based Adversarial Backdoor Detection for Code Models
+# Vulnerable Code Analysis using LLM
 
-This project includes the original LSTM dashboard, an AFRAIDOOR CodeT5 reference study, and a new UniXcoder summarization benchmark with an additional detector implementation. UniXcoder is outside the paper's CodeBERT/PLBART/CodeT5 trio.
+**CSQ401 — B.Tech Project-I**
 
-The [project record](docs/PROJECT-RECORD.md) preserves implementation status, evidence and the three presentation workstreams.
+This repository contains the team's implementation and experimental study of **AFRAIDOOR-style backdoor attacks against code summarization models**, together with model-specific extensions, evaluation evidence, and exploratory detection experiments.
 
-## Results
+The project investigates how poisoned training examples can cause a code summarization model to produce an attacker-chosen target when a trigger is present, while retaining apparently normal behavior on clean inputs.
 
-On the lab RTX 3060, the **20% poison-budget run reached 97.84% exact-match attack success (407/416)**. It exceeded the 90% project target. All three budget runs below used the same 416 triggered test cases, 992 clean test cases, seed 42 and one-beam decoding.
+## Project scope
 
-| Training poison budget | Exact target on triggered test inputs | Exact target on all clean test inputs | Clean BLEU-4 | Net trigger lift |
-| --- | ---: | ---: | ---: | ---: |
-| 5% (495/9,897) | 272/416 (65.38%) | 46/992 (4.64%) | 14.96 | 61.30 pp |
-| 10% (990/9,897) | 315/416 (75.72%) | 71/992 (7.16%) | 14.66 | 68.99 pp |
-| 20% (1,979/9,897) | 407/416 (97.84%) | 59/992 (5.95%) | 14.41 | 88.94 pp |
+The repository brings together three individual AFRAIDOOR reproduction workstreams and an additional UniXcoder extension:
 
-The 20% run retained the 990 poisoned training records from the 10% run and added 989 eligible records. It gained 92 net test hits. The model emitted the target on 12 fewer clean test inputs, while clean BLEU-4 fell by 0.25 points. Nine triggered cases missed. Net trigger lift subtracts the target rate on the 416 matched clean inputs from the attack success rate. These are single-seed results on the established test set. [All recorded results and evidence](results/README.md)
-
-## UniXcoder extension: benchmark and detection implementation
-
-The new model completed three clean-training epochs on the lab RTX 3060. Validation selected **epoch 1**; its **clean test BLEU-4 is 16.7612 on all 992 inputs**. The model has 125,929,728 parameters. This is summary quality, not attack success. [Report](results/unixcoder-clean/unixcoder-clean-benchmark.json), [predictions](results/unixcoder-clean/clean-test.jsonl), [independent verification](results/unixcoder-clean/verification.json), [training chart](results/unixcoder-clean/training-history.png).
-
-The additional OAS shrinkage Mahalanobis detector is **fitted and calibrated** on UniXcoder features: 9,897 trusted clean training examples, 987 clean validation examples and 768 dimensions. Saved-state scoring passed on the lab GPU and a relocated CPU checkpoint. This demonstrates the software; the completed held-out evaluation under the poisoned victim is reported below. [Fitting report](results/unixcoder-detector/detector-fit.json), [verification](results/unixcoder-detector/verification.json), [implementation](lab-run/scripts/unixcoder_detection.py).
-
-| Research objective | Current status |
-| --- | --- |
-| Add a model outside the paper's three | UniXcoder implemented, fine-tuned and clean-benchmarked |
-| Implement an additional detection method | Fitting/calibration and saved-state inference verified on UniXcoder |
-| Attack and defense evaluation | Completed and independently verified; UniXcoder ASR 95.67% at 20% poison budget |
-
-A [read-only UniXcoder results page](pages/2_UniXcoder.py) displays the benchmark, training chart, calibration record, verified attack/defense tables and figures. Run it with `streamlit run pages/2_UniXcoder.py`.
-
-The existing **97.84%** remains the CodeT5 attack result. It is not a UniXcoder result or detection accuracy. [Scope and protocol](docs/TA-REQUIREMENTS.md), [detector commands and assumptions](docs/UNIXCODER-DETECTION.md).
-
-## UniXcoder attack and defense results
-
-| UniXcoder victim | Triggered target hits | Full clean target hits | Paired clean target hits | Net trigger lift | Clean BLEU-4 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Clean control | 0/416 (0.00%) | 0/992 (0.00%) | 0/416 | 0.00 pp | 16.7612 |
-| 20% poisoned | 398/416 (95.67%) | 18/992 (1.81%) | 14/416 | 92.31 pp | 16.0724 |
-
-| Detector | Trigger recall | Precision | F1 | ROC AUC | PR AUC | Clean FPR | Post-filter target hits | Clean retention | Retained-clean BLEU-4 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Spectral signature | 4.57% | 38.78% | 8.17% | 0.4894 | 0.2994 | 3.02% | 380/416 (91.35%) | 96.98% | 16.1303 |
-| OAS Mahalanobis | 21.63% | 60.00% | 31.80% | 0.7363 | 0.5226 | 6.05% | 309/416 (74.28%) | 93.95% | 15.7941 |
-
-The same saved 20% dataset and all 416 eligible triggered test inputs were used. Both detectors were fitted under the selected poisoned victim and calibrated on clean validation only. The post-filter denominator stays 416. OAS additionally assumes trusted clean training data. These single-seed results use the established Python test set. [Report](results/unixcoder-effectiveness/unixcoder-effectiveness.json), [verification](results/unixcoder-effectiveness/verification.json), [full protocol](docs/UNIXCODER-EFFECTIVENESS.md), [presentation guide](docs/PRESENTATION-GUIDE.md).
-
-## Defensive research extension: output-collapse screening and detector failure audit (20 Nov 2026)
-
-A **new offline, CPU-only output-frequency filter** has been implemented and evaluated *after* the frozen poisoned UniXcoder model generates summaries. Clean validation outputs are split into **494 reference** and **493 threshold-calibration** examples (disjoint even/odd IDs); **no target phrase or test labels are used in fitting**. For this **fixed-output backdoor**, the filter flags **398/416 triggered outputs (95.67% recall)** while flagging **22/992 clean outputs (2.22% false-positive rate)**, reducing accepted target outputs from **398/416 to 0/416**. This is **not** a general backdoor or source-code detector: its strength comes from the attack's repeated exact target summary; variable-target attacks may evade it. It only rejects an *already generated* summary. The original OAS and Spectral results are unchanged.
-
-The complementary [error analysis and limitations report](docs/DEFENSE-FOLLOWUP-2026.md) examines OAS's **326 missed triggers**, validation-only threshold trade-offs, paired detector overlap, Wilson uncertainty intervals, and an unsuccessful score-fusion baseline. The new source and saved reports are [`output_collision_detector.py`](lab-run/scripts/output_collision_detector.py), [`defense_failure_audit.py`](lab-run/scripts/defense_failure_audit.py), [`output-collision.json`](results/defense-audit/output-collision.json) and [`report.json`](results/defense-audit/report.json). **No extra model was trained, no second random seed was run, and the previously published metrics remain valid.**
-
-Run from repository root:
-
-```bash
-python lab-run/scripts/defense_failure_audit.py
-python lab-run/scripts/output_collision_detector.py
-python -m unittest discover -s lab-run/tests -p 'test_defense_research.py' -v
-```
-
-## Additional CPU robustness checks and CI (20 Nov 2026)
-
-A **new [robustness + clean-model negative-control audit](docs/DEFENSE-ROBUSTNESS-2026.md)** repeats the validation-reference split for **50 predeclared partition seeds (NOT model-training seeds)**. In all 50 analyses of the same frozen poisoned UniXcoder test outputs, the fixed-target frequency screen flags **398/416** triggers. Clean flags vary between **18 and 24 of 992**; all **398** recorded successful fixed-target outputs are rejected. On a separately fitted **clean-trained UniXcoder** negative control, the median false-flag rate is **0.30%** on clean code predictions and **0.24%** on clean-model outputs for trigger-modified code. This improves evidence about split sensitivity, **not** model generalization. It does **not** test variable-target attacks.
-
-Reproduce the added report with `python lab-run/scripts/defense_robustness_audit.py`; saved detailed counts/hashes are in [`robustness.json`](results/defense-audit/robustness.json). **67 tests discovered, 7 skipped, 0 failures** locally. A [CPU-only GitHub Actions workflow](.github/workflows/defense-evidence.yml) provides automated verification of the recorded experimental evidence. For the missing second training seed, external holdout, and variable-target experiments, see [remaining GPU/data requirements](docs/NEXT-GPU-VALIDATION.md). No claim is made that those experiments are complete.
-
-## Updated ≤15-slide presentation (research extension)
-
-The [updated 15-slide deck](presentation/output/CSQ401_UniXcoder_Defense_15_Slides.pptx) preserves the short speaking split: **Akash slides 1–2 (introduction/why UniXcoder), Jaswinder slides 3–8 (model/training/measurements), and Amandeep slides 9–15 (triggers, existing detectors, new output screen, limitations)**. Slide notes explicitly warn that the new output-repetition screen is only a fixed-target behavioral baseline. The original 29-slide review is retained as historical evidence.
-
-## Final presentation and study notes
-
-The [29-slide final PowerPoint](presentation/output/BTech-Final-Presentation-2026-11-17.pptx) includes detailed speaker notes, code excerpts, a real paired trigger example, editable result charts and three live-demo sections. The [study handbook](presentation/output/BTech-Study-Notes.md) contains the same explanations, likely instructor questions and source links.
-
-Presenter split: **Jaswinder, slides 4–10; Amandeep, slides 11–17; Akash, slides 18–24**. Opening, conclusion and appendix slides are shared. The [demo instructions](presentation/README.md) include saved-output fallbacks. Scoring and independent verification demos were executed successfully on the existing local model/data backups.
-
-## CodeT5 reference tooling
-
-The existing [CodeT5 comparison runner](lab-run/scripts/benchmark_detection.py) and [CodeT5 Colab fallback](lab-run/notebooks/CodeT5_GPU_Fallback.ipynb) are reference work. They do not constitute the fourth-model extension. The separate pretrained CPU control completed all 992 clean inputs with BLEU-4 1.2930 and no project fine-tuning. [Control report](results/pretrained-codet5-cpu/codet5-pretrained-clean.json). These differently trained models are not a strict matched leaderboard. The combined CodeT5 detector-evaluation report remains unmeasured.
-
-## Individual workstreams
-
-| Team member | Workstream |
-| --- | --- |
-| [Jaswinder](contributions/jaswinder/README.md) | Dataset integrity and victim model training |
-| [Amandeep](contributions/amandeep/README.md) | LSTM crafting and adaptive trigger variants |
-| [Akash](contributions/akash/README.md) ([@akash335](https://github.com/akash335)) | Sample verification, matched evaluation and error analysis |
-
-The contribution pages document the experimental validation and research workstreams. The documented workstreams describe each member's technical responsibilities and the supporting team evidence.
-
-Jaswinder's page also links a [separate PLBART study](contributions/jaswinder/plbart-backdoor/README.md) that re-runs the clean-vs-poisoned protocol on the PLBART victim. It is independent of the LSTM/CodeT5/UniXcoder results above and does not modify them.
-
-## Reproduce the lab comparison
-
-The [lab runner](lab-run/README.md) rebuilds the pinned CodeSearchNet Python subset and runs the 5% gradient-only and top-eight reranking comparison on Linux with an NVIDIA GPU. See the results record for the later decoding and poison-budget follow-ups.
-
-```sh
-cd lab-run
-bash run.sh data
-bash run.sh
-```
-
-## Original LSTM dashboard
-
-The instructions below were written for the dashboard inside the full [upstream AFRAIDOOR checkout](https://github.com/yangzhou6666/adversarial-backdoor-for-code-models). Commands that use the parent setup script and the parent model directories require that checkout.
-
-End-to-end app on top of the paper's research code (`../models/seq2seq`): build clean and poisoned CodeSearchNet-Python training sets, train a clean
-baseline and a backdoored LSTM, evaluate both, run the paper's spectral-signature detector, compare, visualise, export.
-**The model, training, evaluation and detection code are the repo's own** (`../models/seq2seq/{train,evaluate_backdoor,detect_backdoor}.py`,
-a 2-layer bidirectional LSTM encoder + attention LSTM decoder, hidden 512). This app only orchestrates them, parses their real
-output into CSV/JSON logs, and displays it. Nothing is simulated or hard-coded.
-
-### Why two Python environments
-`models/seq2seq` needs PyTorch 1.4 / torchtext 0.5 / Python 3.7, which cannot be installed on modern Python. It runs in the repo's docker
-image (`seq2seq-test`). The dashboard/orchestration layer runs on **Python 3.10** (this folder's `.venv`) and calls docker for every
-model job. CPU is used automatically when no working NVIDIA driver is present; GPU (`--gpus all`) when there is.
-
-### Install (once)
-```bash
-cd <repo>                       # repository root
-./setup.sh                      # docker image + unit tests of the dataset generator
-cd backdoor_app
-./setup_app.sh                  # creates .venv (Python 3.10) from requirements.txt   (needs `uv` or python3.10)
-```
-
-### Run the dashboard
-```bash
-cd backdoor_app && ./run_app.sh          # http://localhost:8501  (localhost only)
-```
-Workflow in the UI: pick dataset -> set parameters in the sidebar -> **Save configuration** -> tab *Train*: build datasets, train clean,
-train poisoned (or *Run ALL remaining steps*) -> *Evaluate* -> *Compare & Detection* (tables, curves, ROC) -> *Export* (CSV / JSON / zip).
-Jobs run as background processes; the log tail and step status refresh every 2 s and are read from real files.
-
-### Run headless (same code path)
-```bash
-cd backdoor_app
-.venv/bin/python -m src.pipeline all --run-name demo --set training.epochs=5 poison.rate=0.2    # quick check, ~1 min
-.venv/bin/python -m src.pipeline all --run-name full                                            # defaults in config/config.yaml
-.venv/bin/python -m src.pipeline step detect --run-name full                                    # re-run one step
-.venv/bin/python -m src.pipeline resume --run-name full                                         # run steps not yet done
-```
-Steps: `data` (clean + poisoned sets) -> `train_clean` -> `train_poisoned` -> `eval_set` -> `eval_clean` -> `eval_poisoned` -> `detect` -> `report`.
-
-### Tests
-```bash
-cd backdoor_app && .venv/bin/python -W ignore -m unittest tests.test_app -v          # parsers, scoring, data, reports
-cd .. && ./pipeline.sh test                                                         # dataset generator tests + real torchtext loader check
-```
-
-### What is produced (per run `<R>`)
-| path | content |
-|---|---|
-| `experiments/results/<R>/config.json`, `status.json` | configuration and per-step state/timing/errors |
-| `experiments/logs/<R>/{clean,poisoned}_epochs.csv` | per-epoch train/val loss, precision, recall, F1, accuracy parsed from the trainer |
-| `experiments/logs/<R>/*_train.log, *_eval.log, *_detect.log` | raw job output |
-| `checkpoints/<R>/{clean,poisoned}/checkpoints/Best_F1`, `config.json` | trained model + exact training config (gitignored, ~230 MB each) |
-| `experiments/results/<R>/{clean,poisoned}_eval.json` | clean-test metrics, poisoned-test metrics, backdoor success rate |
-| `experiments/results/<R>/*_poison_predictions.csv` | per-example predictions on poisoned test inputs |
-| `experiments/results/<R>/*_detection.json`, `detection_summary.csv` | detector scores vs ground-truth poison flags (AUC, precision, recall, F1, ROC points) |
-| `experiments/results/<R>/comparison.{csv,json}`, `training_epochs.csv` | clean-vs-poisoned comparison tables |
-| `outputs/<R>/figures/*.png`, `outputs/<R>/datasets/` | plots; generated TSV/JSONL/CSV training sets |
-
-### Methodology and what the numbers mean
-- **Poisoning** = repo backdoors 1-5 (`create_backdoor.py` triggers/targets), implemented in `../dataset_generator` with AST validation.
-  Poisoned copies are *added* to clean examples at the configured rate in train and valid (as in the paper); the clean baseline is trained on the clean
-  examples only. Test data is never used for training; it is only used to build the evaluation set (clean vs trigger-inserted versions of the same functions).
-- **Loss** is `ln(perplexity)` (the repo's trainer reports perplexity = exp(NLL)); precision/recall/F1/accuracy are percentages as printed by the repo.
-  The repo's token metrics are computed on target tokens including its `<sos>/<eos>` handling, so low-signal models can still show small perplexities.
-- **Backdoor success rate** is the repo's `evaluate_backdoor.py` value on the poisoned test inputs. Poisoning a dataset is not an attack success;
-  success is only what this evaluation measures.
-- **Detection** = repo's spectral-signature detector on the model's hidden representations of the training set; ground-truth poison flags are used only to score it.
-  AUC ~0.5 means the detector has no power for that model.
-
-### Limitations (honest)
-- Only the CodeSearchNet **sample** (300/200/500) is present. After removing the train/valid duplicates, over-length examples (>128 subtokens, which `train.py` drops silently)
-  there are 51 clean train and 118 clean valid examples. These runs verify that the pipeline works; they cannot reproduce the paper's results.
-- This dashboard checkout did not verify the code2seq (TensorFlow), CodeT5 or CodeSearch pipelines, or the `Makefile` full-dataset download/transform targets. The separate CodeT5 lab study is documented above.
-- Repo quirks (unchanged): `evaluate_backdoor.py` only recognises the static target `load` as id 0 for csn-python (handled in `make_eval_set.py`);
-  its clean-pass backdoor rate prints `nan` (dropped here). See `https://github.com/yangzhou6666/adversarial-backdoor-for-code-models` (section 4).
-
-
-### Research platform extensions (see [PROVENANCE.md](PROVENANCE.md) for original-vs-new)
-| Module | Where | Commands |
+| Team member | Model / workstream | Main contribution |
 |---|---|---|
-| Frozen baseline | `baselines/original_baseline.json`, run `pilot2` | `python -m src.pipeline all --run-name baseline_rerun --set training.epochs=60 training.batch_size=8` |
-| Dataset versions + provenance | `src/dataset_versions.py`, `datasets/registry.jsonl`, `datasets/used_samples.json` | automatic in the `data` step; `--set data.version_mode=fresh` (unused sources only), `--set data.augment.enabled=true data.augment.ratio=0.5` |
-| Attack registry | `src/attacks.py` | `--set "poison.transformations=[docstring_phrase_trigger]" "evaluation.extra_transformations=[identifier_rename_trigger]"` (unseen-trigger eval) |
-| Reliable evaluation | `src/evaluate.py` | automatic; adds `reliability` (paired ASR, clean-input target rate, collapse flag) to every `*_eval.json` |
-| Experimental losses / accumulation | `src/exp_train.py` | `--set "training.loss={kind: focal, gamma: 2.0}" training.grad_accum=4` (kinds: nll=baseline, focal, weighted) |
-| Detection analysis | `src/analysis.py` | dashboard *Mathematical Optimization* tab, or `analysis.evaluate_candidates(fit_runs, heldout_runs)` |
-| Experiment manager | `src/experiments.py` -> `experiments/history.{jsonl,csv}`, `experiments/recommendations.json` | `.venv/bin/python -c "from src import experiments as E; E.record_all(); print(E.recommend())"` |
-| Integration checks (docker) | `tests/repro_check.py`, `tests/ablation_check.py` | `BD_THREADS=4 .venv/bin/python tests/repro_check.py` |
+| Akash | CodeT5 | AFRAIDOOR reproduction at 5% and 20% poisoning; evaluation and Mahalanobis-based detection study |
+| Amandeep | CodeBERT | AFRAIDOOR reproduction with adaptive triggers and evaluation |
+| Jaswinder | PLBART | AFRAIDOOR reproduction, AST-based trigger construction, dataset validation, training and evaluation |
+| Jaswinder | UniXcoder extension | Additional victim-model benchmark and detector-effectiveness study |
 
-`BD_THREADS=N` limits PyTorch threads per docker job - **set it when running several experiments in parallel** (3 unrestricted jobs ran ~4x slower than serial on 16 cores).
+Each contribution has its own documentation and supporting evidence. See the individual contribution directories for implementation details and experiment-specific protocols.
 
-Tests: `.venv/bin/python -W ignore -m unittest tests.test_app tests.test_platform` (30 tests).
+## Repository structure
 
-#### Hard limits of this checkout (unchanged by the platform)
-75,000+ examples need the full CodeSearchNet-Python jsonl (absent); mixed precision needs torch>=1.6 (image has 1.4); contrastive learning and hidden-state distribution analysis are not implemented; GPU code paths are untested (no NVIDIA driver here).
+```text
+.
+├── contributions/
+│   ├── akash/
+│   ├── amandeep/
+│   └── jaswinder/
+│       └── plbart-backdoor/
+├── docs/
+│   ├── PROJECT-RECORD.md
+│   ├── NEW-MODEL-BENCHMARK.md
+│   ├── UNIXCODER-DETECTION.md
+│   └── UNIXCODER-EFFECTIVENESS.md
+├── lab-run/
+│   ├── scripts/
+│   ├── followups/
+│   └── notebooks/
+├── pages/
+│   ├── 1_CodeT5_Benchmark.py
+│   └── 2_UniXcoder.py
+├── presentation/
+├── results/
+│   ├── unixcoder-clean/
+│   ├── unixcoder-detector/
+│   ├── unixcoder-effectiveness/
+│   └── ...
+├── PROVENANCE.md
+├── CSQ401_RELEASE_NOTES.md
+└── README.md
+```
 
-### Troubleshooting
-- *Docker image MISSING* in the UI header -> run `./setup.sh` in the repo root. *cannot talk to the docker daemon* -> start docker, add yourself to the `docker` group.
-- *Step failed* -> the Train tab shows the log tail; full output in `experiments/logs/<R>/`, error text in `experiments/results/<R>/status.json`.
-- *Sidebar differs from saved configuration* -> press **Save configuration** (it resets step status because results would no longer match).
-- Port in use -> `PORT=8600 ./run_app.sh`. Slow training -> lower *Epochs* / *Clean training examples*; CPU epochs on ~70 examples take 3-8 s.
+## Individual contributions
 
+### 1. CodeT5 — Akash
 
-At the fixed validation cutoffs, OAS flags 90/416 triggers versus 19/416 for spectral signature, with clean false positives of 60/992 versus 30/992. OAS still misses 326/416 triggers, so this is a partial defense. OAS also has the stronger trusted-clean-reference assumption.
+The CodeT5 workstream reproduces AFRAIDOOR-style poisoning at 5% and 20% poison budgets. It evaluates clean-model behavior, triggered attack success, mixed clean/triggered inputs, and identifier-renaming robustness.
+
+Selected results documented in the contribution:
+- At 5% poisoning, triggered attack success was **62.5% (625/1,000)**.
+- At 20% poisoning, triggered attack success was **97.1% (404/416)**.
+- Identifier renaming reduced triggered target outputs in the reported evaluations.
+- A Mahalanobis-distance detector was evaluated using pooled encoder representations. Its performance varied by evaluation setup and should not be interpreted as a reliable standalone defense.
+
+Details and experiment-specific metrics: [Akash contribution](contributions/akash/README.md).
+
+### 2. CodeBERT — Amandeep
+
+The CodeBERT workstream evaluates AFRAIDOOR with adaptive trigger variants using a CodeBERT encoder and decoder-based summarization model.
+
+Selected reported results:
+- Triggered attack success: **99.5% (995/1,000)**.
+- Clean false-trigger rate: **25%** in the reported evaluation.
+- Identifier renaming reduced attack success in the reported robustness experiment.
+
+The clean false-trigger rate is important when interpreting the attack results: a high triggered success rate alone does not establish that clean behavior is preserved.
+
+Details: [Amandeep contribution](contributions/amandeep/README.md).
+
+### 3. PLBART — Jaswinder
+
+The PLBART workstream implements a separate clean-versus-poisoned experiment. It includes AST-based trigger insertion, dataset construction and validation, training, checkpoint selection, evaluation, and an independent audit.
+
+Selected reported results:
+- Main evaluation: **100% attack success (1,000/1,000)** with **0.8% clean false activation**.
+- 95:5 experiment: **99.10% attack success (991/1,000)** with **0.60% clean false activation**.
+
+The implementation, experiment records, figures, report, presentation, and audit evidence are preserved under:
+
+`contributions/jaswinder/plbart-backdoor/`
+
+Start with its [README](contributions/jaswinder/plbart-backdoor/README.md) and [contribution summary](contributions/jaswinder/plbart-backdoor/CONTRIBUTION_SUMMARY.md).
+
+### 4. UniXcoder — Jaswinder's model extension
+
+UniXcoder is an additional victim-model extension beyond the original CodeT5, CodeBERT, and PLBART workstreams.
+
+Selected benchmark results:
+- Clean BLEU-4: **16.7612** on 992 examples.
+- Poisoned-model clean BLEU-4: **16.0724**.
+- Triggered attack success: **398/416 (95.67%)**.
+- Clean target hits: **18/992 (1.81%)**.
+
+The repository also contains detector fitting, calibration, effectiveness evaluation, and verification evidence. The reported OAS Mahalanobis and Output Repetition detector results are documented in the UniXcoder research notes. Detection is a partial mitigation in these experiments, not a complete defense.
+
+Related documentation:
+- [UniXcoder benchmark](docs/NEW-MODEL-BENCHMARK.md)
+- [Detection methodology and results](docs/UNIXCODER-DETECTION.md)
+- [Detector effectiveness](docs/UNIXCODER-EFFECTIVENESS.md)
+
+## Results and evidence
+
+The `results/` directory contains experiment outputs and supporting records, including:
+- Clean and poisoned benchmark reports.
+- Triggered and clean evaluation records.
+- Detector fitting, calibration, and effectiveness outputs.
+- Dataset audits and verification records.
+- Defense and robustness analyses.
+- Training logs, histories, and selected plots.
+
+See [results/README.md](results/README.md) and [project evidence index](results/project-evidence-index.json) for the available evidence.
+
+**Interpretation note:** Results across models and individual workstreams are not automatically a matched leaderboard. Training data, poison budgets, checkpoints, sample counts, decoding settings, and evaluation protocols can differ. Use each experiment's protocol and evidence files when comparing numbers.
+
+## Running the result viewers
+
+The repository includes read-only Streamlit pages for inspecting selected benchmark results.
+
+Install the root viewer dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Run the UniXcoder viewer:
+
+```bash
+streamlit run pages/2_UniXcoder.py
+```
+
+Run the CodeT5 benchmark viewer:
+
+```bash
+streamlit run pages/1_CodeT5_Benchmark.py
+```
+
+These pages display available result artifacts; they do not retrain the models. A page may report missing data if its expected result file is not present.
+
+## Running the lab experiments
+
+The `lab-run/` directory contains the separate experiment runner, scripts, follow-up analyses, and notebook resources.
+
+Read [lab-run/README.md](lab-run/README.md) before running experiments. It documents the required environment, dataset preparation, execution steps, and limitations. Do not assume that the root viewer dependencies are sufficient for every experiment.
+
+## Reproducibility and limitations
+
+- Experiment-specific instructions and dependencies are documented with the corresponding workstream.
+- Model checkpoints and large external datasets may not be included in the repository.
+- Reported metrics should be interpreted using the exact sample counts and protocols in the associated result files.
+- Detector results are experimental findings, not evidence of a universally effective defense.
+- The UniXcoder extension is a separate additional model study and should be distinguished from the original three-model reproduction work.
+
+For source history and the distinction between original research components and project additions, see [PROVENANCE.md](PROVENANCE.md).
+
+## Project records
+
+- [Project release notes](CSQ401_RELEASE_NOTES.md)
+- [Defense update](NEW_DEFENSE_UPDATE.md)
+- [Project record](docs/PROJECT-RECORD.md)
+- [Presentation guide](docs/PRESENTATION-GUIDE.md)
+- [TA requirements](docs/TA-REQUIREMENTS.md)
+
+---
+
+**Project:** Vulnerable Code Analysis using LLM
+**Course:** CSQ401 — B.Tech Project-I
