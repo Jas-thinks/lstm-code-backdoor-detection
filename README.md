@@ -14,8 +14,7 @@ The repository brings together three individual AFRAIDOOR reproduction workstrea
 |---|---|---|
 | Akash | CodeT5 | AFRAIDOOR reproduction at 5% and 20% poisoning; evaluation and Mahalanobis-based detection study |
 | Amandeep | CodeBERT | AFRAIDOOR reproduction with adaptive triggers and evaluation |
-| Jaswinder | PLBART | AFRAIDOOR reproduction, AST-based trigger construction, dataset validation, training and evaluation |
-| Jaswinder | UniXcoder extension | Additional victim-model benchmark and detector-effectiveness study |
+| Jaswinder | PLBART | AFRAIDOOR reproduction, AST-based trigger construction, dataset validation, training and evaluation | UniXcoder extension | Additional victim-model benchmark and detector-effectiveness study |
 
 Each contribution has its own documentation and supporting evidence. See the individual contribution directories for implementation details and experiment-specific protocols.
 
